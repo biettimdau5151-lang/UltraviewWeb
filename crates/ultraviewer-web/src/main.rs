@@ -9,7 +9,7 @@ use axum::routing::get;
 use axum::Router;
 use futures_util::{SinkExt, StreamExt};
 use image::codecs::jpeg::JpegEncoder;
-use image::ColorType;
+use image::{ColorType, ImageEncoder};
 use md5::{Digest, Md5};
 use rand::Rng;
 use serde::{Deserialize, Serialize};
@@ -170,9 +170,9 @@ async fn handle_ws(socket: WebSocket) {
                                     ev = streams.events.recv() => match ev {
                                         Some(SessionEvent::Accepted(peer)) => {
                                             let m = ServerMsg::Accepted {
-                                                width: peer.width,
-                                                height: peer.height,
-                                                name: peer.display_name,
+                                                width: peer.width as u32,
+                                                height: peer.height as u32,
+                                                name: peer.display_name.unwrap_or_default(),
                                                 allows_input: peer.allows_remote_input,
                                             };
                                             if let Ok(j) = serde_json::to_string(&m) {
@@ -180,7 +180,7 @@ async fn handle_ws(socket: WebSocket) {
                                             }
                                         }
                                         Some(SessionEvent::Chat(c)) => {
-                                            let m = ServerMsg::Chat { text: c.text };
+                                            let m = ServerMsg::Chat { text: c };
                                             if let Ok(j) = serde_json::to_string(&m) {
                                                 let _ = tx_clone.lock().await.send(Message::Text(j)).await;
                                             }
