@@ -1632,7 +1632,7 @@ fn reject(command: Command) {
 
 /// Minutes east of UTC for the current local time, as .NET reports it.
 pub fn local_utc_offset_minutes() -> i32 {
-    // SAFETY: localtime_r only writes into the provided struct.
+    #[cfg(unix)]
     unsafe {
         let now = libc::time(std::ptr::null_mut());
         let mut tm: libc::tm = std::mem::zeroed();
@@ -1640,5 +1640,21 @@ pub fn local_utc_offset_minutes() -> i32 {
             return 0;
         }
         (tm.tm_gmtoff / 60) as i32
+    }
+    #[cfg(windows)]
+    unsafe {
+        let now = libc::time(std::ptr::null_mut());
+        let mut local_tm: libc::tm = std::mem::zeroed();
+        let mut utc_tm: libc::tm = std::mem::zeroed();
+        if libc::localtime_s(&mut local_tm, &now) != 0 || libc::gmtime_s(&mut utc_tm, &now) != 0 {
+            return 0;
+        }
+        let mut day_diff = local_tm.tm_yday - utc_tm.tm_yday;
+        if day_diff > 1 {
+            day_diff = -1;
+        } else if day_diff < -1 {
+            day_diff = 1;
+        }
+        day_diff * 1440 + (local_tm.tm_hour - utc_tm.tm_hour) * 60 + (local_tm.tm_min - utc_tm.tm_min)
     }
 }
