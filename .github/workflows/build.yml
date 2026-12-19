@@ -28,7 +28,7 @@ jobs:
       - name: Install OpenSSL & libjpeg-turbo via vcpkg
         shell: pwsh
         run: |
-          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install openssl:x64-windows libjpeg-turbo:x64-windows
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install openssl:x64-windows "libjpeg-turbo[turbojpeg]:x64-windows"
           $inst = "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows"
           echo "OPENSSL_DIR=$inst" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           echo "RUSTFLAGS=-L $inst\lib" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
