@@ -61,8 +61,8 @@
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const id = document.getElementById('partner-id').value.trim();
-    const password = document.getElementById('partner-pass').value;
+    const id = document.getElementById('partner-id').value.replace(/\s+/g, '');
+    const password = document.getElementById('partner-pass').value.trim();
     if (!id || !password) return;
 
     statusEl.textContent = 'Đang kết nối tới cầu nối...';

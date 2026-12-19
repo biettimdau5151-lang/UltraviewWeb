@@ -159,8 +159,9 @@ async fn handle_ws(socket: WebSocket) {
                     t.abort();
                 }
 
+                let clean_id: String = id.chars().filter(|c| !c.is_whitespace()).collect();
                 let cfg = SessionConfiguration::new(build_registration(), 1920, 1080, "UltraviewWeb");
-                match session::connect(cfg, id.trim(), password.trim()) {
+                match session::connect(cfg, &clean_id, password.trim()) {
                     Ok(mut streams) => {
                         active_handle = Some(streams.handle.clone());
                         let tx_clone = ws_tx.clone();
