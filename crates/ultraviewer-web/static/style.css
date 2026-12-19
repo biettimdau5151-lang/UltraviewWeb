@@ -23,6 +23,14 @@ input[type="text"], input[type="password"] {
   width: 100%; padding: 12px 14px; border-radius: 10px;
   border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 16px;
 }
+.pass-wrap { position: relative; display: flex; align-items: center; }
+.pass-wrap input { padding-right: 44px; }
+.eye-btn {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  background: transparent; color: #94a3b8; padding: 6px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+.eye-btn:hover, .eye-btn.active { color: #f8fafc; }
 button {
   padding: 12px 16px; border: none; border-radius: 10px; background: #2563eb;
   color: #fff; font-weight: 600; font-size: 15px; cursor: pointer;

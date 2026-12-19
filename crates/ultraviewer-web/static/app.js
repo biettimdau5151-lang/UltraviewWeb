@@ -14,6 +14,16 @@
   const btnRight = document.getElementById('btn-rightclick');
   const btnKbd = document.getElementById('btn-keyboard');
   const btnDisc = document.getElementById('btn-disconnect');
+  const passInput = document.getElementById('partner-pass');
+  const togglePassBtn = document.getElementById('toggle-pass');
+
+  if (togglePassBtn && passInput) {
+    togglePassBtn.addEventListener('click', () => {
+      const show = passInput.type === 'password';
+      passInput.type = show ? 'text' : 'password';
+      togglePassBtn.classList.toggle('active', show);
+    });
+  }
 
   let ws = null;
   let remoteW = 1920, remoteH = 1080;

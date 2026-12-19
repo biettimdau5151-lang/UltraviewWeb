@@ -22,7 +22,15 @@
         <label>ID đối tác</label>
         <input id="partner-id" type="text" inputmode="numeric" placeholder="Nhập ID (vd: 12345678)" required />
         <label>Mật khẩu</label>
-        <input id="partner-pass" type="password" placeholder="Nhập mật khẩu" required />
+        <div class="pass-wrap">
+          <input id="partner-pass" type="password" placeholder="Nhập mật khẩu" required />
+          <button id="toggle-pass" type="button" class="eye-btn" aria-label="Hiện mật khẩu" title="Hiện/ẩn mật khẩu">
+            <svg id="eye-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
         <button id="connect-btn" type="submit">Kết nối</button>
       </form>
       <div id="status-msg" class="status">Sẵn sàng</div>
