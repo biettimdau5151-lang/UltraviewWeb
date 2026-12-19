@@ -190,6 +190,8 @@ async fn handle_ws(socket: WebSocket, state: AppState) {
                         counter.fetch_add(1, Ordering::SeqCst);
                         pump_task = Some(tokio::spawn(async move {
                             let _guard = SessionGuard(counter);
+                            let mut last_sent = tokio::time::Instant::now() - std::time::Duration::from_millis(100);
+                            let min_interval = std::time::Duration::from_millis(66); // ~15 FPS cap for low-CPU hosts
                             loop {
                                 tokio::select! {
                                     ev = streams.events.recv() => match ev {
@@ -223,9 +225,13 @@ async fn handle_ws(socket: WebSocket, state: AppState) {
                                     changed = streams.frames.changed() => {
                                         if changed.is_err() { break; }
                                         let update = streams.frames.borrow_and_update().clone();
+                                        if last_sent.elapsed() < min_interval {
+                                            continue;
+                                        }
                                         if let Some(up) = update {
                                             let b = &up.bitmap;
-                                            if let Some(pkt) = encode_bgra_to_frame_packet(b.width, b.height, &b.bgra, 75) {
+                                            if let Some(pkt) = encode_bgra_to_frame_packet(b.width, b.height, &b.bgra, 58) {
+                                                last_sent = tokio::time::Instant::now();
                                                 if tx_clone.lock().await.send(Message::Binary(pkt)).await.is_err() {
                                                     break;
                                                 }
