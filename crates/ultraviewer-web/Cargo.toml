@@ -1,0 +1,20 @@
+[package]
+name = "ultraviewer-web"
+description = "WebSocket + PWA web viewer bridge for UltraViewer (iOS/Android/Desktop browser)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ultraviewer-protocol = { path = "../ultraviewer-protocol" }
+axum = { version = "0.7", features = ["ws"] }
+futures-util = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+md-5 = "0.10"
+rand = "0.8"
+base64 = "0.22"
+env_logger = "0.11"
+log = "0.4"

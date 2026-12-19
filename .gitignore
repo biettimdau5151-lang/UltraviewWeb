@@ -1,0 +1,27 @@
+# Build output
+/target/
+/dist/
+# makepkg output (cd packaging && makepkg)
+/packaging/pkg/
+/packaging/src/
+/packaging/*.pkg.tar.zst
+
+# Original Mac sources are kept only as a local reference
+/MacViewer/
+
+# Secrets and local registrations
+.env
+.env.*
+registration*.json
+*.multipart
+
+# Logs and editor / OS files
+*.log
+.vscode/
+.idea/
+*.swp
+*~
+
+# UltraViewer Windows binaries kept locally for reverse engineering
+/UltraViewer/
+/UltraViewer_setup_*.exe

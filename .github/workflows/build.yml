@@ -1,0 +1,47 @@
+name: Build UltraviewWeb
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenSSL dev
+        run: sudo apt-get update && sudo apt-get install -y libssl-dev pkg-config build-essential
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build ultraviewer-web (Linux)
+        run: cargo build --release -p ultraviewer-web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ultraviewer-web-linux-x86_64
+          path: target/release/ultraviewer-web
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenSSL
+        shell: pwsh
+        run: |
+          choco install openssl -y
+          echo "OPENSSL_DIR=C:\Program Files\OpenSSL-Win64" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build ultraviewer-web (Windows)
+        run: cargo build --release -p ultraviewer-web
+      - name: Bundle OpenSSL DLLs with exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/ultraviewer-web.exe dist/
+          Copy-Item "C:\Program Files\OpenSSL-Win64\bin\libssl-3-x64.dll" dist/ -ErrorAction SilentlyContinue
+          Copy-Item "C:\Program Files\OpenSSL-Win64\bin\libcrypto-3-x64.dll" dist/ -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ultraviewer-web-windows-x86_64
+          path: dist/

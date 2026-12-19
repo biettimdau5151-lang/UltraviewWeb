@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="UltraviewWeb" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>UltraviewWeb — Remote Desktop</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="connect-screen" class="screen">
+    <div class="card">
+      <div class="logo">UV</div>
+      <h1>UltraviewWeb</h1>
+      <p class="subtitle">iOS PWA Remote Control (0đ • Vĩnh viễn)</p>
+      <form id="connect-form">
+        <label>ID đối tác</label>
+        <input id="partner-id" type="text" inputmode="numeric" placeholder="Nhập ID (vd: 12345678)" required />
+        <label>Mật khẩu</label>
+        <input id="partner-pass" type="password" placeholder="Nhập mật khẩu" required />
+        <button id="connect-btn" type="submit">Kết nối</button>
+      </form>
+      <div id="status-msg" class="status">Sẵn sàng</div>
+    </div>
+  </div>
+
+  <div id="viewer-screen" class="screen hidden">
+    <canvas id="remote-canvas"></canvas>
+    <input id="kbd-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+    <div id="toolbar">
+      <span id="peer-info">Đang kết nối...</span>
+      <div class="actions">
+        <button id="btn-rightclick" title="Chuột phải">Chuột phải</button>
+        <button id="btn-keyboard" title="Bàn phím">Bàn phím</button>
+        <button id="btn-disconnect" class="danger">Ngắt</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
