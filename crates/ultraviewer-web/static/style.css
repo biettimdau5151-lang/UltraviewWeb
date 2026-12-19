@@ -17,7 +17,16 @@ html, body {
   font-weight: 800; font-size: 20px; margin-bottom: 12px;
 }
 h1 { margin: 0 0 4px; font-size: 22px; }
-.subtitle { margin: 0 0 18px; color: #94a3b8; font-size: 13px; }
+.subtitle { margin: 0 0 12px; color: #94a3b8; font-size: 13px; }
+.server-pill {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border-radius: 10px; font-size: 12px; margin-bottom: 14px;
+  background: #0f172a; border: 1px solid #334155; color: #cbd5e1;
+}
+.server-pill .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: #22c55e; }
+.server-pill.ok .dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+.server-pill.busy .dot { background: #eab308; box-shadow: 0 0 8px #eab308; }
+.server-pill.full .dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 6px; }
 input[type="text"], input[type="password"] {
   width: 100%; padding: 12px 14px; border-radius: 10px;

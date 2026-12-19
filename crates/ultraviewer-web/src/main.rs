@@ -1,12 +1,14 @@
 use std::io::Cursor;
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
+use axum::extract::State;
 use axum::http::{header, StatusCode};
 use axum::response::{Html, IntoResponse};
 use axum::routing::get;
-use axum::Router;
+use axum::{Json, Router};
 use futures_util::{SinkExt, StreamExt};
 use image::codecs::jpeg::JpegEncoder;
 use image::{ColorType, ImageEncoder};
@@ -26,6 +28,25 @@ static STYLE_CSS: &str = include_str!("../static/style.css");
 static MANIFEST_JSON: &str = include_str!("../static/manifest.json");
 static SW_JS: &str = include_str!("../static/sw.js");
 static ICON_SVG: &str = include_str!("../static/icon.svg");
+
+#[derive(Clone)]
+struct AppState {
+    active_sessions: Arc<AtomicUsize>,
+}
+
+struct SessionGuard(Arc<AtomicUsize>);
+impl Drop for SessionGuard {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+#[derive(Serialize)]
+struct StatusResponse {
+    active: usize,
+    recommended_max: usize,
+    level: &'static str,
+}
 
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -138,7 +159,7 @@ fn encode_bgra_to_frame_packet(width: usize, height: usize, bgra: &[u8], quality
     Some(packet)
 }
 
-async fn handle_ws(socket: WebSocket) {
+async fn handle_ws(socket: WebSocket, state: AppState) {
     let (ws_tx, mut ws_rx) = socket.split();
     let ws_tx = Arc::new(Mutex::new(ws_tx));
     let mut active_handle: Option<SessionHandle> = None;
@@ -165,7 +186,10 @@ async fn handle_ws(socket: WebSocket) {
                     Ok(mut streams) => {
                         active_handle = Some(streams.handle.clone());
                         let tx_clone = ws_tx.clone();
+                        let counter = state.active_sessions.clone();
+                        counter.fetch_add(1, Ordering::SeqCst);
                         pump_task = Some(tokio::spawn(async move {
+                            let _guard = SessionGuard(counter);
                             loop {
                                 tokio::select! {
                                     ev = streams.events.recv() => match ev {
@@ -293,8 +317,25 @@ async fn handle_ws(socket: WebSocket) {
     }
 }
 
-async fn ws_handler(ws: WebSocketUpgrade) -> impl IntoResponse {
-    ws.on_upgrade(handle_ws)
+async fn ws_handler(ws: WebSocketUpgrade, State(state): State<AppState>) -> impl IntoResponse {
+    ws.on_upgrade(move |socket| handle_ws(socket, state))
+}
+
+async fn status_handler(State(state): State<AppState>) -> Json<StatusResponse> {
+    let active = state.active_sessions.load(Ordering::SeqCst);
+    let recommended_max = 3;
+    let level = if active <= 1 {
+        "ok"
+    } else if active < recommended_max {
+        "busy"
+    } else {
+        "full"
+    };
+    Json(StatusResponse {
+        active,
+        recommended_max,
+        level,
+    })
 }
 
 #[tokio::main]
@@ -304,6 +345,10 @@ async fn main() {
         .ok()
         .and_then(|p| p.parse().ok())
         .unwrap_or(8080);
+
+    let state = AppState {
+        active_sessions: Arc::new(AtomicUsize::new(0)),
+    };
 
     let app = Router::new()
         .route("/", get(|| async { Html(INDEX_HTML) }))
@@ -327,7 +372,9 @@ async fn main() {
             "/icon.svg",
             get(|| async { (StatusCode::OK, [(header::CONTENT_TYPE, "image/svg+xml")], ICON_SVG) }),
         )
-        .route("/ws", get(ws_handler));
+        .route("/api/status", get(status_handler))
+        .route("/ws", get(ws_handler))
+        .with_state(state);
 
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
     println!("UltraviewWeb PWA + Bridge running at http://0.0.0.0:{port}");

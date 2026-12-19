@@ -16,6 +16,32 @@
   const btnDisc = document.getElementById('btn-disconnect');
   const passInput = document.getElementById('partner-pass');
   const togglePassBtn = document.getElementById('toggle-pass');
+  const serverPill = document.getElementById('server-status');
+  const serverText = document.getElementById('server-status-text');
+
+  async function refreshServerStatus() {
+    if (!serverPill || !serverText || !viewerScreen.classList.contains('hidden')) return;
+    try {
+      const res = await fetch('/api/status', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      serverPill.classList.remove('ok', 'busy', 'full');
+      serverPill.classList.add(data.level || 'ok');
+      if (data.level === 'full') {
+        serverText.textContent = `Server tải cao • Đang dùng: ${data.active}/${data.recommended_max} phiên (có thể chậm)`;
+      } else if (data.level === 'busy') {
+        serverText.textContent = `Server Online • Đang dùng: ${data.active}/${data.recommended_max} phiên (ổn định)`;
+      } else {
+        serverText.textContent = `Server Online • Đang dùng: ${data.active}/${data.recommended_max} phiên (mượt)`;
+      }
+    } catch (_) {
+      serverPill.classList.remove('ok', 'busy');
+      serverPill.classList.add('full');
+      serverText.textContent = 'Server đang khởi động hoặc mất kết nối...';
+    }
+  }
+  refreshServerStatus();
+  setInterval(refreshServerStatus, 5000);
 
   if (togglePassBtn && passInput) {
     togglePassBtn.addEventListener('click', () => {
